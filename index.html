@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIV Marketing — Project Board</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#13131a;--card:#1a1a24;--card-hover:#22222e;--border:#2a2a3a;--text:#e4e4e7;--text-muted:#71717a;--accent:#8b5cf6;--accent2:#6366f1;--high:#ef4444;--medium:#f59e0b;--low:#22c55e;--radius:10px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+
+/* Header */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:8px;padding:3px}
+.tab{padding:8px 20px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-muted);transition:all .2s;border:none;background:none}
+.tab.active{background:var(--accent);color:#fff}
+.tab:hover:not(.active){color:var(--text)}
+
+/* Toolbar */
+.toolbar{padding:12px 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border-bottom:1px solid var(--border)}
+.toolbar input,.toolbar select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-size:13px;outline:none}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--accent)}
+.toolbar input{width:220px}
+.btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#7c3aed}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text-muted)}
+.btn-danger{background:var(--high);color:#fff}
+.btn-danger:hover{background:#dc2626}
+
+/* Board */
+.board{display:flex;gap:16px;padding:20px 24px;overflow-x:auto;min-height:calc(100vh - 140px);align-items:flex-start}
+.column{min-width:300px;flex:1;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);display:flex;flex-direction:column;max-height:calc(100vh - 160px)}
+.column-header{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0}
+.column-title{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.column-count{background:var(--bg);color:var(--text-muted);font-size:12px;padding:2px 8px;border-radius:10px;font-weight:600}
+.column-body{padding:8px;overflow-y:auto;flex:1;min-height:60px}
+.column-body.drag-over{background:rgba(139,92,246,.08);border-radius:0 0 var(--radius) var(--radius)}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:8px;cursor:grab;transition:all .2s;position:relative}
+.card:hover{background:var(--card-hover);border-color:var(--accent);transform:translateY(-1px)}
+.card.dragging{opacity:.4;transform:rotate(2deg)}
+.card-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.card-desc{font-size:12px;color:var(--text-muted);margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.badge-high{background:rgba(239,68,68,.15);color:var(--high)}
+.badge-medium{background:rgba(245,158,11,.15);color:var(--medium)}
+.badge-low{background:rgba(34,197,94,.15);color:var(--low)}
+.badge-cat{background:rgba(99,102,241,.15);color:var(--accent2)}
+.card-assignee{font-size:11px;color:var(--text-muted)}
+.card-due{font-size:11px;color:var(--text-muted);margin-left:auto}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;width:480px;max-width:90vw;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:18px;margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:6px;font-size:13px;outline:none;font-family:inherit}
+.form-group textarea{resize:vertical;min-height:70px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* Dashboard */
+.dashboard{display:none;padding:24px;max-width:1200px;margin:0 auto}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.dash-card h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:14px}
+.stat-big{font-size:36px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px}
+.stat-bar-wrap{flex:1;margin-left:12px;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;max-width:140px}
+.stat-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.deadline-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.deadline-item:last-child{border:none}
+.deadline-date{color:var(--text-muted);font-size:12px}
+.deadline-overdue{color:var(--high)}
+
+/* Col colors */
+.col-todo .column-header{border-bottom-color:var(--accent)}
+.col-progress .column-header{border-bottom-color:#3b82f6}
+.col-review .column-header{border-bottom-color:var(--medium)}
+.col-done .column-header{border-bottom-color:var(--low)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>LIV Marketing — Project Board</h1>
+    <div class="header-sub">Fontainebleau Las Vegas</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showView('board')">Board</button>
+    <button class="tab" onclick="showView('dashboard')">Dashboard</button>
+  </div>
+</div>
+
+<div id="toolbar" class="toolbar">
+  <input type="text" id="search" placeholder="Search tasks..." oninput="renderBoard()">
+  <select id="filterMember" onchange="renderBoard()"><option value="">All Members</option></select>
+  <select id="filterCategory" onchange="renderBoard()"><option value="">All Categories</option></select>
+  <select id="filterPriority" onchange="renderBoard()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+  <button class="btn btn-primary" onclick="openModal()">+ New Task</button>
+  <button class="btn btn-ghost" onclick="resetData()">Reset</button>
+</div>
+
+<div id="boardView" class="board">
+  <div class="column col-todo"><div class="column-header"><span class="column-title">To Do</span><span class="column-count" id="count-todo">0</span></div><div class="column-body" data-status="todo" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)"></div></div>
+  <div class="column col-progress"><div class="column-header"><span class="column-title">In Progress</span><span class="column-count" id="count-progress">0</span></div><div class="column-body" data-status="progress" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)"></div></div>
+  <div class="column col-review"><div class="column-header"><span class="column-title">In Review</span><span class="column-count" id="count-review">0</span></div><div class="column-body" data-status="review" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)"></div></div>
+  <div class="column col-done"><div class="column-header"><span class="column-title">Done</span><span class="column-count" id="count-done">0</span></div><div class="column-body" data-status="done" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)"></div></div>
+</div>
+
+<div id="dashView" class="dashboard"></div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modalTitle">New Task</h2>
+    <input type="hidden" id="editId">
+    <div class="form-group"><label>Title</label><input id="fTitle" placeholder="Task title"></div>
+    <div class="form-group"><label>Description</label><textarea id="fDesc" placeholder="Brief description"></textarea></div>
+    <div class="form-group"><label>Assignee</label><select id="fAssignee"></select></div>
+    <div class="form-group"><label>Priority</label><select id="fPriority"><option>High</option><option>Medium</option><option>Low</option></select></div>
+    <div class="form-group"><label>Category</label><select id="fCategory"></select></div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="fDue"></div>
+    <div class="form-group"><label>Status</label><select id="fStatus"><option value="todo">To Do</option><option value="progress">In Progress</option><option value="review">In Review</option><option value="done">Done</option></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="deleteBtn" onclick="deleteTask()" style="display:none">Delete</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MEMBERS=['Kot','Hunter','Madison','Noah','Matty','Milly','Chris'];
+const CATEGORIES=['Campaign','Artist Marketing','Creative','Content','Partnerships','Events','Digital/Paid','Operations'];
+const STORAGE_KEY='liv_kanban_v1';
+
+const DEFAULT_TASKS=[
+{id:1,title:'2026 Campaign Creative Rollout (OCA)',desc:'Full creative refresh with OCA agency. Brand identity, admats, templates, social frameworks.',assignee:'Kot',priority:'High',category:'Campaign',due:'2026-03-30',status:'todo'},
+{id:2,title:'Dom Dolla Residency Content Strategy',desc:'Content calendar, shoot schedule, social strategy for Dom Dolla residency.',assignee:'Hunter',priority:'High',category:'Campaign',due:'2026-03-20',status:'todo'},
+{id:3,title:'John Summit 2026 Residency Launch',desc:'Full launch campaign — ticketing, paid media, OOH, PR, content.',assignee:'Matty',priority:'High',category:'Campaign',due:'2026-04-01',status:'todo'},
+{id:4,title:'EDC Week Campaign Planning',desc:'Comprehensive EDC Week campaign across LIV + LIV Beach. Multi-artist, multi-day.',assignee:'Kot',priority:'High',category:'Campaign',due:'2026-04-15',status:'todo'},
+{id:5,title:'F1 Race Week Campaign',desc:'F1 Las Vegas race week programming and campaign strategy.',assignee:'Kot',priority:'Medium',category:'Campaign',due:'2026-09-01',status:'todo'},
+{id:6,title:'Memorial Day Weekend Campaign',desc:'MDW full campaign — artist lineup, ticketing, paid, content.',assignee:'Hunter',priority:'Medium',category:'Campaign',due:'2026-04-30',status:'todo'},
+{id:7,title:'Artist Marketing SOP Implementation',desc:'Standardize artist marketing workflows across the team.',assignee:'Kot',priority:'High',category:'Artist Marketing',due:'2026-03-25',status:'todo'},
+{id:8,title:"Mic'd Up Social Series Launch",desc:'Launch the Mic\'d Up content series on social channels.',assignee:'Madison',priority:'Medium',category:'Content',due:'2026-04-10',status:'todo'},
+{id:9,title:'Green Room Series Revamp',desc:'Refresh the Green Room content series with new format and cadence.',assignee:'Madison',priority:'Medium',category:'Content',due:'2026-04-15',status:'todo'},
+{id:10,title:'Artist Residency Photo/Video Shoots',desc:'Schedule and execute photo/video shoots for all resident artists.',assignee:'Matty',priority:'High',category:'Creative',due:'2026-09-15',status:'todo'},
+{id:11,title:'SpeakEasy Ticketing Migration',desc:'Migrate from TIXR to SpeakEasy. Data transfer, integration, testing.',assignee:'Noah',priority:'High',category:'Digital/Paid',due:'2026-04-01',status:'todo'},
+{id:12,title:'Paid Media Strategy Reset 2026',desc:'Rebuild paid media strategy — new attribution, new audiences, new creative frameworks.',assignee:'Hunter',priority:'High',category:'Digital/Paid',due:'2026-03-20',status:'todo'},
+{id:13,title:'Martech Stack Evaluation',desc:'Evaluate Rockerbox, Northbeam, Hyros for attribution. Segment for CDP. Supermetrics for reporting.',assignee:'Kot',priority:'Medium',category:'Digital/Paid',due:'2026-05-01',status:'todo'},
+{id:14,title:'SEO & Website Optimization',desc:'Technical SEO audit and content optimization for LIV web properties.',assignee:'Madison',priority:'Medium',category:'Digital/Paid',due:'2026-12-31',status:'todo'},
+{id:15,title:'2026 Artist Admats (All Artists)',desc:'Design and produce admats for all confirmed 2026 artists.',assignee:'Chris',priority:'High',category:'Creative',due:'2026-03-15',status:'todo'},
+{id:16,title:'Holiday Weekend Key Art',desc:'Key art design for all major holiday weekends (MDW, LDW, July 4th, etc.)',assignee:'Chris',priority:'Medium',category:'Creative',due:'2026-04-01',status:'todo'},
+{id:17,title:'LIV Beach Grand Opening Creative',desc:'Full creative suite for LIV Beach season opening.',assignee:'Chris',priority:'High',category:'Creative',due:'2026-03-20',status:'todo'},
+{id:18,title:'Concierge Referral Program Launch',desc:'Build and launch concierge/host referral program for table bookings.',assignee:'Matty',priority:'Medium',category:'Partnerships',due:'2026-04-01',status:'todo'},
+{id:19,title:'Convention Outreach Strategy',desc:'Target major Las Vegas conventions (CONEXPO, BTC, SEMA, CES) for group bookings.',assignee:'Matty',priority:'Medium',category:'Events',due:'2026-04-15',status:'todo'},
+{id:20,title:'Brand Activation Opportunities 2026',desc:'Identify and pitch brand activation partnerships for LIV + LIV Beach.',assignee:'Kot',priority:'Low',category:'Partnerships',due:'2026-05-01',status:'todo'},
+{id:21,title:'Team Growth Plans 2026',desc:'Individual growth plans for Noah, Madison, Hunter, Chris.',assignee:'Kot',priority:'High',category:'Operations',due:'2026-03-30',status:'todo'},
+{id:22,title:'Staff Social Media Campaign',desc:'Internal campaign featuring LIV staff on social media.',assignee:'Madison',priority:'Medium',category:'Content',due:'2026-04-01',status:'todo'},
+{id:23,title:'Winter Marketing Initiatives',desc:'Execute remaining winter marketing initiatives before spring transition.',assignee:'Kot',priority:'Medium',category:'Operations',due:'2026-03-31',status:'todo'}
+];
+
+let tasks=[];
+let nextId=100;
+
+function loadTasks(){
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved){try{tasks=JSON.parse(saved);nextId=Math.max(...tasks.map(t=>t.id),99)+1}catch(e){tasks=[...DEFAULT_TASKS]}}
+  else{tasks=[...DEFAULT_TASKS]}
+}
+function saveTasks(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks))}
+
+function populateFilters(){
+  const ms=document.getElementById('filterMember');
+  const cs=document.getElementById('filterCategory');
+  const fa=document.getElementById('fAssignee');
+  const fc=document.getElementById('fCategory');
+  MEMBERS.forEach(m=>{ms.innerHTML+=`<option>${m}</option>`;fa.innerHTML+=`<option>${m}</option>`});
+  CATEGORIES.forEach(c=>{cs.innerHTML+=`<option>${c}</option>`;fc.innerHTML+=`<option>${c}</option>`});
+}
+
+function getFiltered(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const m=document.getElementById('filterMember').value;
+  const c=document.getElementById('filterCategory').value;
+  const p=document.getElementById('filterPriority').value;
+  return tasks.filter(t=>{
+    if(q&&!t.title.toLowerCase().includes(q)&&!(t.desc||'').toLowerCase().includes(q))return false;
+    if(m&&t.assignee!==m)return false;
+    if(c&&t.category!==c)return false;
+    if(p&&t.priority!==p)return false;
+    return true;
+  });
+}
+
+function renderBoard(){
+  const filtered=getFiltered();
+  ['todo','progress','review','done'].forEach(status=>{
+    const col=document.querySelector(`.column-body[data-status="${status}"]`);
+    const items=filtered.filter(t=>t.status===status);
+    const countId={todo:'count-todo',progress:'count-progress',review:'count-review',done:'count-done'}[status];
+    document.getElementById(countId).textContent=items.length;
+    col.innerHTML=items.map(t=>`
+      <div class="card" draggable="true" ondragstart="dragStart(event)" data-id="${t.id}" onclick="openModal(${t.id})">
+        <div class="card-title">${esc(t.title)}</div>
+        ${t.desc?`<div class="card-desc">${esc(t.desc)}</div>`:''}
+        <div class="card-meta">
+          <span class="badge badge-${t.priority.toLowerCase()}">${t.priority}</span>
+          <span class="badge badge-cat">${t.category}</span>
+          <span class="card-assignee">${t.assignee}</span>
+          ${t.due&&t.due!=='2026-12-31'?`<span class="card-due">${formatDate(t.due)}</span>`:''}
+        </div>
+      </div>`).join('');
+  });
+}
+
+function formatDate(d){if(!d)return'';const dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// Drag & Drop
+let dragId=null;
+function dragStart(e){dragId=e.target.dataset.id;e.target.classList.add('dragging');e.dataTransfer.effectAllowed='move'}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over')}
+function dragLeave(e){e.currentTarget.classList.remove('drag-over')}
+function drop(e){
+  e.preventDefault();e.currentTarget.classList.remove('drag-over');
+  if(!dragId)return;
+  const task=tasks.find(t=>t.id==dragId);
+  if(task){task.status=e.currentTarget.dataset.status;saveTasks();renderBoard()}
+  dragId=null;
+  document.querySelectorAll('.card.dragging').forEach(c=>c.classList.remove('dragging'));
+}
+
+// Modal
+function openModal(id){
+  const modal=document.getElementById('modal');
+  const isEdit=typeof id==='number';
+  document.getElementById('modalTitle').textContent=isEdit?'Edit Task':'New Task';
+  document.getElementById('deleteBtn').style.display=isEdit?'inline-block':'none';
+  if(isEdit){
+    const t=tasks.find(x=>x.id===id);
+    document.getElementById('editId').value=t.id;
+    document.getElementById('fTitle').value=t.title;
+    document.getElementById('fDesc').value=t.desc||'';
+    document.getElementById('fAssignee').value=t.assignee;
+    document.getElementById('fPriority').value=t.priority;
+    document.getElementById('fCategory').value=t.category;
+    document.getElementById('fDue').value=t.due||'';
+    document.getElementById('fStatus').value=t.status;
+  }else{
+    document.getElementById('editId').value='';
+    document.getElementById('fTitle').value='';
+    document.getElementById('fDesc').value='';
+    document.getElementById('fAssignee').value=MEMBERS[0];
+    document.getElementById('fPriority').value='Medium';
+    document.getElementById('fCategory').value=CATEGORIES[0];
+    document.getElementById('fDue').value='';
+    document.getElementById('fStatus').value='todo';
+  }
+  modal.classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function saveTask(){
+  const id=document.getElementById('editId').value;
+  const data={
+    title:document.getElementById('fTitle').value.trim(),
+    desc:document.getElementById('fDesc').value.trim(),
+    assignee:document.getElementById('fAssignee').value,
+    priority:document.getElementById('fPriority').value,
+    category:document.getElementById('fCategory').value,
+    due:document.getElementById('fDue').value,
+    status:document.getElementById('fStatus').value
+  };
+  if(!data.title){alert('Title is required');return}
+  if(id){const t=tasks.find(x=>x.id==id);Object.assign(t,data)}
+  else{tasks.push({id:nextId++,...data})}
+  saveTasks();renderBoard();closeModal();
+  if(document.getElementById('dashView').style.display!=='none')renderDashboard();
+}
+function deleteTask(){
+  const id=document.getElementById('editId').value;
+  if(!id)return;
+  if(!confirm('Delete this task?'))return;
+  tasks=tasks.filter(t=>t.id!=id);
+  saveTasks();renderBoard();closeModal();
+}
+function resetData(){
+  if(!confirm('Reset all tasks to defaults? This will erase your changes.'))return;
+  localStorage.removeItem(STORAGE_KEY);
+  tasks=[...DEFAULT_TASKS];nextId=100;
+  saveTasks();renderBoard();
+}
+
+// Views
+function showView(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(v==='board'){
+    document.getElementById('boardView').style.display='flex';
+    document.getElementById('dashView').style.display='none';
+    document.getElementById('toolbar').style.display='flex';
+    document.querySelectorAll('.tab')[0].classList.add('active');
+  }else{
+    document.getElementById('boardView').style.display='none';
+    document.getElementById('dashView').style.display='block';
+    document.getElementById('toolbar').style.display='none';
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    renderDashboard();
+  }
+}
+
+function renderDashboard(){
+  const d=document.getElementById('dashView');
+  const byStatus={todo:0,progress:0,review:0,done:0};
+  const byMember={};const byCat={};const byPri={High:0,Medium:0,Low:0};
+  MEMBERS.forEach(m=>byMember[m]=0);
+  CATEGORIES.forEach(c=>byCat[c]=0);
+  tasks.forEach(t=>{byStatus[t.status]++;byMember[t.assignee]=(byMember[t.assignee]||0)+1;byCat[t.category]=(byCat[t.category]||0)+1;byPri[t.priority]++});
+  const total=tasks.length;
+  const maxMember=Math.max(...Object.values(byMember),1);
+  const maxCat=Math.max(...Object.values(byCat),1);
+
+  // Deadlines
+  const now=new Date();
+  const twoWeeks=new Date(now.getTime()+14*86400000);
+  const upcoming=tasks.filter(t=>t.due&&t.status!=='done'&&new Date(t.due+'T12:00:00')<=twoWeeks).sort((a,b)=>new Date(a.due)-new Date(b.due));
+
+  d.innerHTML=`
+    <div class="dash-grid">
+      <div class="dash-card"><h3>Total Tasks</h3><div class="stat-big">${total}</div>
+        <div style="margin-top:12px">
+          <div class="stat-row"><span>To Do</span><span>${byStatus.todo}</span></div>
+          <div class="stat-row"><span>In Progress</span><span>${byStatus.progress}</span></div>
+          <div class="stat-row"><span>In Review</span><span>${byStatus.review}</span></div>
+          <div class="stat-row"><span>Done</span><span>${byStatus.done}</span></div>
+        </div>
+      </div>
+      <div class="dash-card"><h3>By Priority</h3>
+        <div class="stat-row"><span style="color:var(--high)">High</span><span>${byPri.High}</span></div>
+        <div class="stat-row"><span style="color:var(--medium)">Medium</span><span>${byPri.Medium}</span></div>
+        <div class="stat-row"><span style="color:var(--low)">Low</span><span>${byPri.Low}</span></div>
+      </div>
+      <div class="dash-card"><h3>Team Workload</h3>
+        ${Object.entries(byMember).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([m,c])=>`
+          <div class="stat-row"><span>${m}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${c/maxMember*100}%"></div></div><span>${c}</span></div>`).join('')}
+      </div>
+      <div class="dash-card"><h3>By Category</h3>
+        ${Object.entries(byCat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`
+          <div class="stat-row"><span>${c}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${n/maxCat*100}%"></div></div><span>${n}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="dash-card"><h3>Upcoming Deadlines (Next 14 Days)</h3>
+      ${upcoming.length?upcoming.map(t=>{
+        const overdue=new Date(t.due+'T12:00:00')<now;
+        return`<div class="deadline-item"><span>${esc(t.title)} <span class="card-assignee">— ${t.assignee}</span></span><span class="deadline-date ${overdue?'deadline-overdue':''}">${formatDate(t.due)}${overdue?' (OVERDUE)':''}</span></div>`}).join('')
+        :'<div style="color:var(--text-muted);padding:8px 0;font-size:13px">No upcoming deadlines</div>'}
+    </div>`;
+}
+
+// Init
+loadTasks();populateFilters();renderBoard();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
